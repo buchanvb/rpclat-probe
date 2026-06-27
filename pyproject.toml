@@ -1,0 +1,10 @@
+[project]
+name = "rpclat-probe"
+version = "0.1.0"
+description = "Measure JSON-RPC latency and block freshness across endpoints."
+authors = [{ name = "buchanvb" }]
+requires-python = ">=3.10"
+license = { text = "MIT" }
+
+[project.scripts]
+rpclat = "rpclat.cli:main"
