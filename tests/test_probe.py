@@ -1,5 +1,6 @@
-"""Tests for endpoint parsing, block decoding, and lag maths."""
+"""Tests for endpoint parsing, block decoding, lag maths, and storage."""
 
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -92,6 +93,22 @@ class BlockLagTest(unittest.TestCase):
             probe.Endpoint("dead", "http://127.0.0.1:8545"), [probe.Sample(False, 1.0, None, "refused")]
         )
         self.assertEqual(probe.block_lag([dead]), {"dead": None})
+
+
+class StoreSamplesTest(unittest.TestCase):
+    def test_appends_rows_across_runs(self):
+        report = probe.EndpointReport(
+            probe.Endpoint("local", "http://127.0.0.1:8545"),
+            [probe.Sample(True, 12.5, 700)],
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            db = Path(tmp) / "probes.sqlite"
+            probe.store_samples(db, [report], created_at=1700000000)
+            probe.store_samples(db, [report], created_at=1700000060)
+            with sqlite3.connect(db) as conn:
+                count, latency = conn.execute("SELECT COUNT(*), MAX(latency_ms) FROM samples").fetchone()
+        self.assertEqual(count, 2)
+        self.assertAlmostEqual(latency, 12.5, places=2)
 
 
 if __name__ == "__main__":
