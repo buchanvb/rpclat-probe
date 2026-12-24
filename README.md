@@ -26,6 +26,7 @@ local                  41.3     0     18342     0
 backup                128.7     1     18340     2
 ```
 
+The package also installs an `rpclat` console script with the same arguments.
 Add `--json report.json` to keep the raw samples, or `--db probes.sqlite` to
 append them for later comparison.
 
@@ -34,6 +35,8 @@ append them for later comparison.
 - Latency includes connection setup; keep-alive reuse is not implemented.
 - Freshness compares the highest block seen in this run, not an external head.
 - A failing endpoint still prints a row, with `fail` counting the errors.
+- The `--db` table is named `samples` with columns `created_at`, `endpoint`,
+  `ok`, `latency_ms`, `block`, and `error`.
 - Exit code is 3 when every endpoint failed, 2 on bad input, 0 otherwise.
 
 ## Tests
